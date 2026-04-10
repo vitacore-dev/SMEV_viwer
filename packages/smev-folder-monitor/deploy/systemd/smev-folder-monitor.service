@@ -1,0 +1,22 @@
+[Unit]
+Description=SMEV Folder Monitor
+After=network.target
+
+[Service]
+Type=simple
+User=smev
+Group=smev
+WorkingDirectory=/opt/smev-folder-monitor
+EnvironmentFile=/opt/smev-folder-monitor/.env
+ExecStart=/usr/bin/node /opt/smev-folder-monitor/dist/server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/smev-folder-monitor/data /opt/SMEVService/Exchange
+
+[Install]
+WantedBy=multi-user.target
+

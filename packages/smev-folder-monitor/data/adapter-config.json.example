@@ -1,0 +1,79 @@
+{
+  "Configuration": {
+    "SmevConfig": {
+      "ConsumerSigningStore": "CurrentUser",
+      "ConsumerSigningThumbprint": "YOUR_THUMBPRINT_HEX",
+      "NativeCryptoProviderType": "75",
+      "InputPath": "/opt/SMEVService/Exchange/input",
+      "OutputPath": "/opt/SMEVService/Exchange/output",
+      "ErrorsPath": "/opt/SMEVService/Exchange/error",
+      "LogPath": "/opt/SMEVService/Logs",
+      "StorageFolderPath": "/opt/SMEVService/storage",
+      "FolderTimeOut": 3000,
+      "ExceptionTimeout": 0,
+      "ChannelFileCapacity": 10,
+      "ThreadsParseQuque": 20,
+      "WaitingParseQuque": 10,
+      "IsLongerStorage": true,
+      "StoreXMLContent": true,
+      "Host": "http://127.0.0.1:3131"
+    },
+    "FtpSettings": {
+      "Host": "ftp://example.invalid:21",
+      "Login": "user",
+      "Password": "CHANGE_ME",
+      "Directory": "/export"
+    },
+    "ProvidersList": [
+      {
+        "Name": "Пример взаимодействия (поставщик)",
+        "RequestRoot": "Request",
+        "ResponseRoot": "OutputData",
+        "NamespaceURI": "urn://example/msg/1.0.0",
+        "TimeOut": "3000",
+        "OutputPath": "/opt/import",
+        "InputPath": "/opt/importResult",
+        "FilePrefix": "request_",
+        "Version": "3.1.0",
+        "ReplyTemplate": null,
+        "MessageStatePath": null,
+        "EndpointName": "SMEVMessageExchangeEndpoint",
+        "Key": "Request_urn://example/msg/1.0.0_"
+      }
+    ],
+    "ConsumersList": [
+      {
+        "Name": "Пример взаимодействия (потребитель)",
+        "RequestRoot": "request",
+        "ResponseRoot": "response",
+        "NamespaceURI": "urn://example/msg/2.0.0",
+        "TimeOut": "3000",
+        "OutputPath": "/opt/export",
+        "InputPath": "/opt/exportinfo",
+        "FilePrefix": "egisso_",
+        "Version": "3.1.0",
+        "ReplyTemplate": null,
+        "MessageStatePath": null,
+        "Attachments": false,
+        "EndpointName": "SMEVMessageExchangeEndpoint",
+        "Key": "request_urn://example/msg/2.0.0__3.1.0"
+      }
+    ],
+    "WcfSetting": {
+      "Endpoints": [
+        {
+          "Address": "http://127.0.0.1:7500/smev/v1.1/ws",
+          "Contract": "SMEVMessageExchangePortType",
+          "Name": "SMEVMessageExchangeEndpoint",
+          "HttpBinding": {
+            "Name": "SMEVMessageExchangeSoap11Binding",
+            "MessageEncoding": "Mtom",
+            "MaxBufferPoolSize": "65536000",
+            "MaxReceivedMessageSize": "10000000"
+          },
+          "BehaviorConfiguration": []
+        }
+      ]
+    }
+  }
+}

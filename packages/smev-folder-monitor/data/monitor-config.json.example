@@ -1,0 +1,5 @@
+{
+  "watchDirs": [
+    "/absolute/path/to/smev/xml/messages"
+  ]
+}

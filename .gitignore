@@ -1,0 +1,19 @@
+# Dependencies & build
+**/node_modules/
+**/dist/
+**/.venv/
+
+# Secrets & local runtime
+**/.env
+**/.env.local
+**/data/adapter-config.json
+**/data/journal.json
+**/data/monitor-config.json
+
+**/data/inbox/*
+!**/data/inbox/.gitkeep
+
+**/release/
+*.tar.gz
+*.log
+.DS_Store

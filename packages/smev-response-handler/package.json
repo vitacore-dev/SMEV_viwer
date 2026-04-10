@@ -1,0 +1,16 @@
+{
+  "name": "@vitacore/smev-response-handler",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.3.2"
+  },
+  "devDependencies": {
+    "typescript": "^3.7.2"
+  }
+}

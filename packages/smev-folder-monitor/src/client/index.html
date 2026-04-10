@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Журнал СМЭВ — папка</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="header">
+        <h1>СМЭВ: журнал файлов</h1>
+        <p class="subtitle">Автоскан папок и просмотр статусов из XML</p>
+      </header>
+
+      <div id="bootError" class="boot-error" hidden></div>
+      <section class="status-bar" id="statusBar"></section>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btnScan">Обойти папки сейчас</button>
+        <input
+          type="text"
+          class="path-input"
+          id="watchDirInput"
+          placeholder="/abs/path/to/messages"
+          title="Путь к каталогу сообщений (абсолютный путь)"
+        />
+        <button type="button" class="btn" id="btnSetWatchDir">Применить путь</button>
+        <button type="button" class="btn btn-danger" id="btnClearJournal" title="Удалить все записи из journal.json">
+          Очистить журнал
+        </button>
+      </div>
+
+      <section class="charts">
+        <div class="panel">
+          <h2>По типу файла</h2>
+          <div class="bars" id="barsKind"></div>
+        </div>
+        <div class="panel">
+          <h2>Нормализованные статусы (ответы)</h2>
+          <div class="bars" id="barsStatus"></div>
+        </div>
+        <div class="panel timeline-panel">
+          <h2>Лента по времени</h2>
+          <div class="timeline" id="timeline"></div>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <h2>По MessageID (отправлено / доставлено / ответы)</h2>
+        <p class="section-hint muted">
+          Одна строка на исходящий <code>MessageID</code>; в ответах СМЭВ тот же идентификатор в
+          <code>OriginalMessageId</code>. Нажмите стрелку для списка файлов.
+        </p>
+        <div class="threads-toolbar">
+          <label for="threadDirectionFilter" class="muted">Направление:</label>
+          <select id="threadDirectionFilter" class="threads-select">
+            <option value="all">Все</option>
+            <option value="incoming">Только нам</option>
+            <option value="outgoing">Только от нас</option>
+          </select>
+          <label for="threadRoleFilter" class="muted">Роль:</label>
+          <select id="threadRoleFilter" class="threads-select">
+            <option value="all">Все</option>
+            <option value="sent">sent</option>
+            <option value="delivered">delivered</option>
+            <option value="response">response</option>
+            <option value="related">related</option>
+          </select>
+          <label class="threads-check muted">
+            <input type="checkbox" id="hideRelatedToggle" />
+            Скрывать related
+          </label>
+          <label class="threads-check muted">
+            <input type="checkbox" id="hideDeliveredToggle" />
+            Скрывать delivered
+          </label>
+          <label class="threads-check muted">
+            <input type="checkbox" id="groupByTypeToggle" checked />
+            Группировать по типу
+          </label>
+        </div>
+        <div id="threadsAnomalies" class="section-hint muted"></div>
+        <div id="threadsWrap"></div>
+      </section>
+
+      <section class="table-wrap">
+        <h2>Записи журнала</h2>
+        <table class="journal-table">
+          <thead>
+            <tr>
+              <th class="col-actions"></th>
+              <th>Время</th>
+              <th>Файл</th>
+              <th>Тип</th>
+              <th>Действие / статус</th>
+              <th>Детали</th>
+            </tr>
+          </thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </section>
+    </div>
+    <div id="contentModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close-modal="1"></div>
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <strong id="modalTitle">Контент сообщения</strong>
+          <button type="button" class="btn-icon" id="btnCloseModal" title="Закрыть">×</button>
+        </div>
+        <div id="modalMeta" class="muted modal-meta"></div>
+        <div id="modalMessageData" class="modal-message-data"></div>
+        <pre id="modalXml" class="modal-pre"></pre>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
