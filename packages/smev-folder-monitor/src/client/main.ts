@@ -168,6 +168,7 @@ function renderOneThreadBlock(
 ): string {
   const hint = escHtml(t.typeHint ?? '—');
   const mid = escHtml(t.messageId);
+  const archiveTitle = `Скачать архив цепочки ${mid}`;
   const routeBadge = t.route
     ? `<span class="badge route-${t.route.direction}">${t.route.direction === 'incoming' ? 'нам' : 'от нас'}</span>`
     : '';
@@ -213,7 +214,12 @@ function renderOneThreadBlock(
   return `<tbody class="thread-block"${groupAttr}${hiddenAttr}>
       <tr class="thread-summary">
         <td><button type="button" class="expand-btn" aria-expanded="${expandedThreadIds.has(t.messageId) ? 'true' : 'false'}" title="Детализация по файлам">${expandedThreadIds.has(t.messageId) ? '▾' : '▸'}</button></td>
-        <td><code>${mid}</code></td>
+        <td>
+          <div class="thread-mid-cell">
+            <code>${mid}</code>
+            <button type="button" class="btn-icon archive btn-download-thread" data-message-id="${mid}" title="${archiveTitle}" aria-label="${archiveTitle}">🗜</button>
+          </div>
+        </td>
         <td class="muted">${hint}${routeText}</td>
         <td>${t.sent}</td>
         <td>${t.delivered}</td>
@@ -359,6 +365,20 @@ async function fetchJson<T>(path: string): Promise<T> {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`${path} ${r.status}`);
   return r.json() as Promise<T>;
+}
+
+async function downloadThreadArchive(messageId: string): Promise<void> {
+  const response = await fetch(`/api/threads/${encodeURIComponent(messageId)}/archive`);
+  if (!response.ok) {
+    throw new Error(`archive ${response.status}`);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${messageId}.zip`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function renderBars(container: HTMLElement, data: Record<string, number>, labels?: Record<string, string>): void {
@@ -655,6 +675,24 @@ document.getElementById('groupByTypeToggle')?.addEventListener('change', () => {
 });
 
 document.getElementById('threadsWrap')?.addEventListener('click', (e) => {
+  const archiveBtn = (e.target as HTMLElement).closest('.btn-download-thread') as HTMLButtonElement | null;
+  if (archiveBtn) {
+    const messageId = archiveBtn.getAttribute('data-message-id');
+    if (!messageId) return;
+    archiveBtn.disabled = true;
+    const prev = archiveBtn.textContent;
+    archiveBtn.textContent = '…';
+    void downloadThreadArchive(messageId)
+      .catch((err) => {
+        console.error(err);
+        window.alert('Не удалось собрать архив цепочки.');
+      })
+      .finally(() => {
+        archiveBtn.disabled = false;
+        archiveBtn.textContent = prev;
+      });
+    return;
+  }
   const openBtn = (e.target as HTMLElement).closest('.btn-open-content');
   if (openBtn) {
     const entryId = openBtn.getAttribute('data-entry-id');

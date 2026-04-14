@@ -1,8 +1,9 @@
 import express from 'express';
 import cors from 'cors';
-import { join, dirname } from 'path';
+import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { mkdirSync, existsSync, readFileSync } from 'fs';
+import archiver from 'archiver';
 import { JournalStore } from './journal.js';
 import { createFolderWatcher } from './watcher.js';
 import { smevStatusRuLabel } from '@vitacore/smev-response-handler';
@@ -58,6 +59,10 @@ const { state: watcherState, close: closeWatcher, scanNow, setWatchDirs } = crea
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+function safeArchiveBaseName(messageId: string): string {
+  return messageId.replace(/[^A-Za-z0-9._-]/g, '_');
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, watchDirs, dataDir: DATA_DIR });
@@ -180,6 +185,56 @@ app.get('/api/threads', (req, res) => {
     threads = threads.filter((t) => t.messageId.toLowerCase() === filter);
   }
   res.json({ threads });
+});
+
+app.get('/api/threads/:messageId/archive', async (req, res) => {
+  const messageId = String(req.params.messageId ?? '').trim();
+  if (!messageId) {
+    res.status(400).json({ ok: false, error: 'Не указан MessageID' });
+    return;
+  }
+  const thread = computeMessageThreads(journal.all).find((t) => t.messageId === messageId);
+  if (!thread) {
+    res.status(404).json({ ok: false, error: 'Цепочка MessageID не найдена' });
+    return;
+  }
+  const uniqueEntryIds = [...new Set(thread.details.map((d) => d.entryId))];
+  const files = uniqueEntryIds
+    .map((entryId) => journal.all.find((e) => e.id === entryId))
+    .filter((e): e is NonNullable<typeof e> => Boolean(e))
+    .filter((e) => existsSync(e.filePath))
+    .map((e) => ({
+      sourcePath: e.filePath,
+      fileName: e.fileName?.trim() ? e.fileName : basename(e.filePath),
+    }));
+  if (files.length === 0) {
+    res.status(404).json({ ok: false, error: 'Для цепочки нет доступных файлов' });
+    return;
+  }
+
+  const archiveBaseName = safeArchiveBaseName(messageId) || 'thread';
+  res.status(200);
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="${archiveBaseName}.zip"; filename*=UTF-8''${encodeURIComponent(
+      `${archiveBaseName}.zip`,
+    )}`,
+  );
+
+  const zip = archiver('zip', { zlib: { level: 9 } });
+  zip.on('error', (err: Error) => {
+    if (!res.headersSent) {
+      res.status(500).json({ ok: false, error: err.message });
+      return;
+    }
+    res.end();
+  });
+  zip.pipe(res);
+  for (const f of files) {
+    zip.file(f.sourcePath, { name: f.fileName });
+  }
+  await zip.finalize();
 });
 
 app.get('/api/stats', (_req, res) => {
