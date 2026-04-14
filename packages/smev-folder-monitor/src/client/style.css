@@ -414,6 +414,23 @@ body {
   vertical-align: middle;
 }
 
+.thread-mid-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn-icon.archive {
+  color: #8fd8a6;
+  border-color: #3f7f57;
+}
+
+.btn-icon.archive:hover {
+  color: #baf6ce;
+  border-color: #67b084;
+  background: rgba(61, 175, 108, 0.16);
+}
+
 .thread-detail-row td {
   background: #121a26;
   padding: 0.65rem 0.75rem 0.85rem 2.25rem !important;
